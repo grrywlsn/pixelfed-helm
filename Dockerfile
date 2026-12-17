@@ -8,6 +8,12 @@ FROM php:8.6.1-fpm-alpine3.24 AS build
 ARG PIXELFED_VERSION="v0.16.0-beta1"
 # ARG PIXELFED_VERSION="b68cc2c93086e9fc3bc44eb632410cd435610e41"
 
+# renovate: datasource=github-releases depName=phpredis/phpredis versioning=regex:^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?:RC(?<prerelease>\d+))?$
+ARG PHPREDIS_VERSION="6.4.0RC3"
+# Imagick 3.8.1 does not compile on PHP 8.6 (XtOffsetOf was removed from the Zend API);
+# build from a master commit carrying the PHP 8.6 fixes until a release ships them.
+ARG IMAGICK_COMMIT="6e058f221ce6e51173608b99da6e47e45b621934"
+
 # Install build dependencies
 RUN apk add --no-cache \
     autoconf \
@@ -16,6 +22,7 @@ RUN apk add --no-cache \
     g++ \
     gcc \
     git \
+    imagemagick-dev \
     libjpeg-turbo-dev \
     libpng-dev \
     libwebp-dev \
@@ -37,19 +44,22 @@ RUN docker-php-ext-configure gd --with-jpeg --with-webp && \
     pgsql \
     zip
 
-# Install Redis PHP extension
-RUN pecl install redis && \
-    docker-php-ext-enable redis
+# Install Redis and Imagick PHP extensions from source.
+# PHP 8.6 images no longer ship pecl (and install-php-extensions shells out to pecl),
+# so compile both extensions with docker-php-ext-install instead.
+RUN wget -q "https://github.com/phpredis/phpredis/archive/refs/tags/${PHPREDIS_VERSION}.tar.gz" -O /tmp/phpredis.tar.gz \
+    && wget -q "https://github.com/Imagick/imagick/archive/${IMAGICK_COMMIT}.tar.gz" -O /tmp/imagick.tar.gz \
+    && tar -xzf /tmp/phpredis.tar.gz -C /tmp \
+    && tar -xzf /tmp/imagick.tar.gz -C /tmp \
+    && docker-php-source extract \
+    && mv "/tmp/phpredis-${PHPREDIS_VERSION}" /usr/src/php/ext/redis \
+    && mv "/tmp/imagick-${IMAGICK_COMMIT}" /usr/src/php/ext/imagick \
+    && docker-php-ext-install redis imagick \
+    && docker-php-source delete
 
 # Install pcntl extension
 RUN docker-php-ext-configure pcntl --enable-pcntl \
   && docker-php-ext-install pcntl;
-
-
-ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
-
-RUN chmod uga+x /usr/local/bin/install-php-extensions && sync && \
-    install-php-extensions imagick
 
 # Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
