@@ -28,6 +28,8 @@ RUN apk add --no-cache \
     libwebp-dev \
     libzip-dev \
     make \
+    nodejs \
+    npm \
     oniguruma-dev \
     postgresql-dev \
     unzip \
@@ -40,6 +42,7 @@ RUN docker-php-ext-configure gd --with-jpeg --with-webp && \
     exif \
     gd \
     intl \
+    mbstring \
     pdo_pgsql \
     pgsql \
     zip
@@ -74,6 +77,10 @@ RUN git clone https://github.com/pixelfed/pixelfed.git . \
 
 # Install PHP dependencies
 RUN composer install --no-dev --optimize-autoloader  --ignore-platform-reqs
+
+# Build frontend assets into public/build (Vite manifest).
+# Pixelfed >= 0.16 renders a 503 "build-missing" page when the manifest is absent.
+RUN npm ci --no-audit --no-fund && npm run build
 
 # Stage 2: Production stage
 FROM php:8.6.1-fpm-alpine3.24
