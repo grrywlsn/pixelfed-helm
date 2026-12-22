@@ -9,7 +9,7 @@ ARG PIXELFED_VERSION="v0.16.0-beta1"
 # ARG PIXELFED_VERSION="b68cc2c93086e9fc3bc44eb632410cd435610e41"
 
 # renovate: datasource=github-releases depName=phpredis/phpredis versioning=regex:^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?:RC(?<prerelease>\d+))?$
-ARG PHPREDIS_VERSION="6.4.0RC3"
+ARG PHPREDIS_VERSION="6.4.0"
 # Imagick 3.8.1 does not compile on PHP 8.6 (XtOffsetOf was removed from the Zend API);
 # build from a master commit carrying the PHP 8.6 fixes until a release ships them.
 ARG IMAGICK_COMMIT="6e058f221ce6e51173608b99da6e47e45b621934"
