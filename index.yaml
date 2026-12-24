@@ -3,6 +3,20 @@ entries:
   pixelfed:
   - apiVersion: v2
     appVersion: 0.12.5
+    created: "2026-12-24T09:01:13.39440903Z"
+    dependencies:
+    - condition: valkey.internal
+      name: valkey
+      repository: https://valkey.io/valkey-helm/
+      version: 1.1.1
+    description: Helm chart to deploy Pixelfed
+    digest: 80ee6a7373e46223c876fc6c40f0022fcc33e6449fc7d98f2025eab1b51124e0
+    name: pixelfed
+    urls:
+    - https://github.com/grrywlsn/pixelfed-helm/releases/download/pixelfed-v6.4.2/pixelfed-v6.4.2.tgz
+    version: v6.4.2
+  - apiVersion: v2
+    appVersion: 0.12.5
     created: "2026-12-17T22:53:44.629216645Z"
     dependencies:
     - condition: valkey.internal
@@ -1653,4 +1667,4 @@ entries:
     urls:
     - https://github.com/grrywlsn/pixelfed-helm/releases/download/pixelfed-v1.0.0/pixelfed-v1.0.0.tgz
     version: v1.0.0
-generated: "2026-12-17T22:53:44.629415855Z"
+generated: "2026-12-24T09:01:13.395080954Z"
